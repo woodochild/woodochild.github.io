@@ -69,7 +69,15 @@
     .toggle-btn.mode-warn { background: #d97706; color: #fff; border-color: #d97706; }
 
 
-    .progress-bar { padding: 4px 12px; background: #e2e8f0; font-size: 12px; display: flex; justify-content: space-between; color: #334155; font-weight: 600; }
+    .progress-bar { padding: 4px 12px; background: #e2e8f0; font-size: 12px; display: flex; justify-content: space-between; color: #334155; font-weight: 600; transition: background 0.25s, color 0.25s; }
+    .progress-bar.done { background: #dcfce7; color: #166534; }
+    @keyframes pulseSwitch { 0%, 100% { background: #f8fafc; } 50% { background: #fef08a; } }
+    .filter-bar.highlight-switch { animation: pulseSwitch 0.9s ease-in-out 2; }
+    .zone-done-box { text-align: center; }
+    .zone-done-icon { font-size: 46px; line-height: 1.1; margin-bottom: 8px; }
+    .zone-done-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #0f766e; }
+    .zone-done-msg { font-size: 14px; color: #334155; line-height: 1.55; margin: 0 0 16px; }
+    .zone-done-actions { display: flex; flex-direction: column; gap: 8px; }
 
 
     .card { padding: 8px 12px 0; flex: 1; display: flex; flex-direction: column; }
@@ -275,7 +283,7 @@
 
 
     <div id="zoneControls">
-      <div class="filter-bar">
+      <div id="zoneFilterBar" class="filter-bar">
         <div class="select-row">
           <select id="selMajor" onchange="onMajorChange()"></select>
           <select id="selGroup" onchange="onGroupChange()"></select>
@@ -286,7 +294,7 @@
           <button id="filterModeBtn" class="toggle-btn" onclick="cycleFilterMode()">篩選：全部</button>
         </div>
       </div>
-      <div class="progress-bar">
+      <div id="zoneProgressBar" class="progress-bar">
         <span id="progressText">初盤 0 / 0 ｜ 復盤 0</span>
         <span id="indexText">第 0 / 0 筆</span>
       </div>
@@ -434,7 +442,7 @@
     </div>
 
 
-    <div class="filter-bar">
+    <div id="audFilterBar" class="filter-bar">
       <div class="select-row">
         <select id="audMajor" onchange="onAuditMajorChange()"></select>
         <select id="audGroup" onchange="onAuditGroupChange()"></select>
@@ -447,7 +455,7 @@
     </div>
 
 
-    <div class="progress-bar">
+    <div id="audProgressBar" class="progress-bar">
       <span id="audProgressText">已查 0 / 0 ｜ 異常 0</span>
       <span id="audIndexText">第 0 / 0 筆</span>
     </div>
@@ -604,6 +612,17 @@
       <button class="nav-btn" style="flex:1;" onclick="closeAuditExtraModal()">取消</button>
       <button class="btn-primary" style="flex:1; background:#b45309;" onclick="submitAuditExtra()">送出回報</button>
     </div>
+  </div>
+</div>
+
+
+<!-- 區域盤點完成／換區提醒彈窗 -->
+<div id="zoneDoneModal" class="modal-bg hidden">
+  <div class="modal zone-done-box">
+    <div id="zoneDoneIcon" class="zone-done-icon">🎉</div>
+    <h3 id="zoneDoneTitle" class="zone-done-title">本區已盤點完成！</h3>
+    <p id="zoneDoneMsg" class="zone-done-msg"></p>
+    <div id="zoneDoneActions" class="zone-done-actions"></div>
   </div>
 </div>
 
@@ -1526,8 +1545,22 @@
   }
   function updateProgressText() {
     const scope = getScopeItems();
-    document.getElementById('progressText').textContent =
-      `初盤 ${scope.filter(i => isCounted(i.qty)).length}/${scope.length} ｜ 復盤 ${scope.filter(i => isCounted(i.reQty)).length}`;
+    const total = scope.length;
+    const initDone = scope.filter(i => isCounted(i.qty)).length;
+    const reDone = scope.filter(i => isCounted(i.reQty)).length;
+    const progEl = document.getElementById('progressText');
+    const barEl = document.getElementById('zoneProgressBar');
+
+    if (total > 0 && reDone === total) {
+      progEl.textContent = `🎉 本區初盤／復盤皆完成 (${total}/${total})`;
+      if (barEl) barEl.classList.add('done');
+    } else if (total > 0 && initDone === total) {
+      progEl.textContent = `✅ 初盤完成 ${initDone}/${total} ｜ 復盤 ${reDone}`;
+      if (barEl) barEl.classList.add('done');
+    } else {
+      progEl.textContent = `初盤 ${initDone}/${total} ｜ 復盤 ${reDone}`;
+      if (barEl) barEl.classList.remove('done');
+    }
   }
   function applyFilter() {
     const scope = getScopeItems();
@@ -1555,7 +1588,17 @@
     if (filteredItems.length === 0) {
       document.getElementById('cardView').classList.add('hidden');
       if (appMode === 'zone') {
-        document.getElementById('emptyState').classList.remove('hidden');
+        const emptyEl = document.getElementById('emptyState');
+        const label = getScopeLabel('selMajor', 'selGroup', 'selSubcat');
+        const kw = document.getElementById('searchInput').value.trim();
+        if (!kw && filterMode === 'UNCOUNTED') {
+          emptyEl.innerHTML = `<div style="font-size:32px; margin-bottom:6px;">🎉</div><div style="font-weight:700; color:#065f46; font-size:15px; margin-bottom:4px;">【${label}】初盤已全部完成！</div><div style="font-size:13px;">請由上方下拉選單切換至下一個區域，或切換篩選模式進行復盤。</div>`;
+        } else if (!kw && filterMode === 'NEED_RECOUNT') {
+          emptyEl.innerHTML = `<div style="font-size:32px; margin-bottom:6px;">🎉</div><div style="font-weight:700; color:#1e40af; font-size:15px; margin-bottom:4px;">【${label}】目前已無待復盤項目！</div><div style="font-size:13px;">請由上方下拉選單切換至下一個區域。</div>`;
+        } else {
+          emptyEl.textContent = '此篩選條件下沒有藥品（或已全部完成 🎉）';
+        }
+        emptyEl.classList.remove('hidden');
         document.getElementById('indexText').textContent = '第 0 / 0 筆';
       }
       return;
@@ -1726,6 +1769,14 @@
     }
 
 
+    const scopeBefore = getScopeItems();
+    const prevTotal = scopeBefore.length;
+    const prevInitDone = scopeBefore.filter(i => isCounted(i.qty)).length;
+    const prevReDone = scopeBefore.filter(i => isCounted(i.reQty)).length;
+    const wasPhaseDone = prevTotal > 0 && (mode === 'recount' ? prevReDone === prevTotal : prevInitDone === prevTotal);
+    const wasLastInList = currentIndex >= filteredItems.length - 1;
+    const hasSearchKw = document.getElementById('searchInput').value.trim() !== '';
+
     const nowStr = nowLocalStr();
     if (mode === 'recount') {
       item.reQty = qty; item.reUser = currentUser; item.reTime = nowStr;
@@ -1749,8 +1800,231 @@
     } else {
       updateProgressText();
       if (currentIndex < filteredItems.length - 1) { currentIndex++; renderCurrent(); }
-      else { renderCurrent(); showToast('已是本區最後一筆！'); }
+      else { renderCurrent(); }
     }
+
+    const scopeAfter = getScopeItems();
+    const total = scopeAfter.length;
+    const initDone = scopeAfter.filter(i => isCounted(i.qty)).length;
+    const reDone = scopeAfter.filter(i => isCounted(i.reQty)).length;
+    const isPhaseDoneNow = total > 0 && (mode === 'recount' ? reDone === total : initDone === total);
+    const scopeLabel = getScopeLabel('selMajor', 'selGroup', 'selSubcat');
+
+    if (!wasPhaseDone && isPhaseDoneNow) {
+      showZoneCompletedNotice('zone', mode, scopeLabel, total, initDone, reDone);
+    } else if (filterMode === 'UNCOUNTED' && filteredItems.length === 0 && !hasSearchKw && total > 0) {
+      showZoneCompletedNotice('zone', 'initial', scopeLabel, total, initDone, reDone);
+    } else if (filterMode === 'NEED_RECOUNT' && filteredItems.length === 0 && !hasSearchKw && total > 0) {
+      showZoneCompletedNotice('zone', 'recount', scopeLabel, total, initDone, reDone);
+    } else if (filterMode === 'ALL' && wasLastInList && !hasSearchKw && total > 0) {
+      const remain = mode === 'recount' ? (total - reDone) : (total - initDone);
+      if (remain > 0) {
+        showZoneLastItemButRemainNotice(mode, scopeLabel, remain, total);
+      } else {
+        showZoneCompletedNotice('zone', mode, scopeLabel, total, initDone, reDone);
+      }
+    }
+  }
+
+
+  // ================= 區域盤完提醒與快速換區 =================
+  function playDoneChime() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([80, 60, 120]);
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      [880, 1175].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.11);
+      });
+      setTimeout(() => ctx.close(), 400);
+    } catch (e) {}
+  }
+
+  function getScopeLabel(majorId, groupId, subcatId) {
+    const major = document.getElementById(majorId).value;
+    const group = document.getElementById(groupId).value;
+    const subcat = document.getElementById(subcatId).value;
+    const parts = [];
+    if (major && major !== 'ALL') parts.push(major);
+    if (group && group !== 'ALL') parts.push(group);
+    if (subcat && subcat !== 'ALL') parts.push(subcat);
+    return parts.length > 0 ? parts.join(' / ') : '全院所有區域';
+  }
+
+  function findNextZoneOption(majorId, groupId, subcatId) {
+    const subSel = document.getElementById(subcatId);
+    const grpSel = document.getElementById(groupId);
+    const majSel = document.getElementById(majorId);
+
+    if (subSel && subSel.value !== 'ALL' && subSel.selectedIndex >= 0 && subSel.selectedIndex < subSel.options.length - 1) {
+      const next = subSel.options[subSel.selectedIndex + 1];
+      return { level: 'subcat', value: next.value, label: next.text, btnText: `➡️ 切換下一小類：${next.text}` };
+    }
+    if (grpSel && grpSel.value !== 'ALL' && grpSel.selectedIndex >= 0 && grpSel.selectedIndex < grpSel.options.length - 1) {
+      const next = grpSel.options[grpSel.selectedIndex + 1];
+      return { level: 'group', value: next.value, label: next.text, btnText: `➡️ 切換下一群組：${next.text}` };
+    }
+    if (majSel && majSel.value !== 'ALL' && majSel.selectedIndex >= 0 && majSel.selectedIndex < majSel.options.length - 1) {
+      const next = majSel.options[majSel.selectedIndex + 1];
+      return { level: 'major', value: next.value, label: next.text, btnText: `➡️ 切換下一大區：${next.text}` };
+    }
+    return null;
+  }
+
+  function switchToNextZone(ctx, nextOpt) {
+    closeZoneDoneModal();
+    if (!nextOpt) return;
+    if (ctx === 'audit') {
+      document.getElementById('audSearchInput').value = '';
+      if (nextOpt.level === 'subcat') {
+        document.getElementById('audSubcat').value = nextOpt.value;
+        applyAuditFilter();
+      } else if (nextOpt.level === 'group') {
+        document.getElementById('audGroup').value = nextOpt.value;
+        onAuditGroupChange();
+      } else if (nextOpt.level === 'major') {
+        document.getElementById('audMajor').value = nextOpt.value;
+        onAuditMajorChange();
+      }
+      showToast(`已切換至：${getScopeLabel('audMajor', 'audGroup', 'audSubcat')}`);
+    } else {
+      document.getElementById('searchInput').value = '';
+      if (nextOpt.level === 'subcat') {
+        document.getElementById('selSubcat').value = nextOpt.value;
+        applyFilter();
+      } else if (nextOpt.level === 'group') {
+        document.getElementById('selGroup').value = nextOpt.value;
+        onGroupChange();
+      } else if (nextOpt.level === 'major') {
+        document.getElementById('selMajor').value = nextOpt.value;
+        onMajorChange();
+      }
+      showToast(`已切換至：${getScopeLabel('selMajor', 'selGroup', 'selSubcat')}`);
+    }
+  }
+
+  function highlightFilterBar(barId) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const bar = document.getElementById(barId);
+    if (!bar) return;
+    bar.classList.remove('highlight-switch');
+    void bar.offsetWidth;
+    bar.classList.add('highlight-switch');
+    setTimeout(() => bar.classList.remove('highlight-switch'), 2000);
+  }
+
+  function setZoneFilterMode(targetMode) {
+    filterMode = targetMode;
+    const btn = document.getElementById('filterModeBtn');
+    btn.classList.remove('mode-uncounted', 'mode-recount');
+    if (targetMode === 'UNCOUNTED') {
+      btn.textContent = '只看未盤';
+      btn.classList.add('mode-uncounted');
+    } else if (targetMode === 'NEED_RECOUNT') {
+      btn.textContent = '只看待復盤';
+      btn.classList.add('mode-recount');
+    } else {
+      btn.textContent = '篩選：全部';
+    }
+    document.getElementById('searchInput').value = '';
+    closeZoneDoneModal();
+    applyFilter();
+  }
+
+  function openZoneDoneModal(icon, title, msgHtml, buttons) {
+    document.getElementById('zoneDoneIcon').textContent = icon;
+    document.getElementById('zoneDoneTitle').textContent = title;
+    document.getElementById('zoneDoneMsg').innerHTML = msgHtml;
+    const actionsEl = document.getElementById('zoneDoneActions');
+    actionsEl.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.className || 'nav-btn';
+      btn.textContent = b.text;
+      if (b.style) btn.setAttribute('style', b.style);
+      btn.onclick = b.onClick;
+      actionsEl.appendChild(btn);
+    });
+    document.getElementById('zoneDoneModal').classList.remove('hidden');
+  }
+
+  function closeZoneDoneModal() {
+    document.getElementById('zoneDoneModal').classList.add('hidden');
+  }
+
+  function showZoneCompletedNotice(ctx, mode, scopeLabel, total, initDone, reDone) {
+    playDoneChime();
+    const isAudit = ctx === 'audit';
+    const nextOpt = isAudit
+      ? findNextZoneOption('audMajor', 'audGroup', 'audSubcat')
+      : findNextZoneOption('selMajor', 'selGroup', 'selSubcat');
+
+    let title = '';
+    let msgHtml = '';
+
+    if (isAudit) {
+      title = '本區料位查核已全部完成！';
+      msgHtml = `<strong>【${scopeLabel}】</strong>共 ${total} 筆料位皆已查核完成。<br>請切換至下一個負責區域繼續查核！`;
+    } else if (mode === 'recount') {
+      if (reDone >= total) {
+        title = '本區復盤已全部完成！';
+        msgHtml = `<strong>【${scopeLabel}】</strong>共 ${total} 筆皆已完成初盤與復盤。<br>請記得切換至下一個區域！`;
+      } else {
+        title = '本區待復盤項目已完成！';
+        msgHtml = `<strong>【${scopeLabel}】</strong>目前已初盤的 ${initDone} 筆皆已完成復盤（尚有 ${total - initDone} 筆尚未初盤）。<br>請切換至下一個區域或協助補齊未初盤項目！`;
+      }
+    } else {
+      title = '本區初盤已全部完成！';
+      msgHtml = `<strong>【${scopeLabel}】</strong>共 ${total} 筆皆已完成初盤（目前復盤 ${reDone}/${total}）。<br>請記得切換至下一個區域！`;
+    }
+
+    const buttons = [];
+    if (nextOpt) {
+      buttons.push({
+        text: nextOpt.btnText,
+        className: 'btn-primary',
+        style: isAudit ? 'background:#b45309;' : (mode === 'recount' ? 'background:#2563eb;' : ''),
+        onClick: () => switchToNextZone(ctx, nextOpt)
+      });
+    }
+    buttons.push({
+      text: nextOpt ? '我自己手動換區' : '✅ 知道了，去切換區域',
+      className: nextOpt ? 'nav-btn' : 'btn-primary',
+      onClick: () => {
+        closeZoneDoneModal();
+        highlightFilterBar(isAudit ? 'audFilterBar' : 'zoneFilterBar');
+      }
+    });
+
+    openZoneDoneModal('🎉', title, msgHtml, buttons);
+  }
+
+  function showZoneLastItemButRemainNotice(mode, scopeLabel, remain, total) {
+    const phaseName = mode === 'recount' ? '復盤' : '初盤';
+    const targetFilter = mode === 'recount' ? 'NEED_RECOUNT' : 'UNCOUNTED';
+    const msgHtml = `<strong>【${scopeLabel}】</strong>已盤到清單最後一筆，但本區尚有 <strong style="color:#dc2626;">${remain} 筆</strong> 未完成${phaseName}（共 ${total} 筆，可能是前面按過跳過）。`;
+    openZoneDoneModal('📌', `已到本區最後一筆（尚餘 ${remain} 筆）`, msgHtml, [
+      {
+        text: `🔎 馬上補盤剩下的 ${remain} 筆`,
+        className: 'btn-primary',
+        style: mode === 'recount' ? 'background:#2563eb;' : '',
+        onClick: () => setZoneFilterMode(targetFilter)
+      },
+      {
+        text: '先留在目前畫面',
+        className: 'nav-btn',
+        onClick: () => closeZoneDoneModal()
+      }
+    ]);
   }
 
 
@@ -1988,9 +2262,17 @@
   }
   function updateAuditProgressText() {
     const scope = getAuditScopeItems();
+    const total = scope.length;
     const done = scope.filter(i => i.auditStatus).length;
     const issues = scope.filter(i => i.auditStatus && i.auditStatus !== '正確').length;
-    document.getElementById('audProgressText').textContent = `已查 ${done} / ${scope.length} ｜ 異常 ${issues}`;
+    const barEl = document.getElementById('audProgressBar');
+    if (total > 0 && done === total) {
+      document.getElementById('audProgressText').textContent = `✅ 本區已全數查完 (${done}/${total}) ｜ 異常 ${issues}`;
+      if (barEl) barEl.classList.add('done');
+    } else {
+      document.getElementById('audProgressText').textContent = `已查 ${done} / ${total} ｜ 異常 ${issues}`;
+      if (barEl) barEl.classList.remove('done');
+    }
   }
   function applyAuditFilter() {
     const scope = getAuditScopeItems();
@@ -2059,6 +2341,9 @@
     }
 
 
+    const audScopeBefore = getAuditScopeItems();
+    const audWasDone = audScopeBefore.length > 0 && audScopeBefore.filter(i => i.auditStatus).length === audScopeBefore.length;
+
     const nowStr = nowLocalStr();
     item.auditStatus = status;
     item.auditNote = note;
@@ -2082,6 +2367,14 @@
       updateAuditProgressText();
       if (auditIndex < auditFilteredItems.length - 1) { auditIndex++; renderAuditCurrent(); }
       else { renderAuditCurrent(); showToast('已是本區最後一筆！'); }
+    }
+
+    const audScopeAfter = getAuditScopeItems();
+    const audTotal = audScopeAfter.length;
+    const audDone = audScopeAfter.filter(i => i.auditStatus).length;
+    if (!audWasDone && audTotal > 0 && audDone === audTotal) {
+      const audLabel = getScopeLabel('audMajor', 'audGroup', 'audSubcat');
+      showZoneCompletedNotice('audit', 'audit', audLabel, audTotal, audDone, 0);
     }
   }
 
