@@ -13,15 +13,18 @@
     .hidden { display: none !important; }
     .container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
 
+
     .header { background: #0f766e; color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 25; }
     .header h1 { margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .header-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; }
 
+
     .sync-bar { padding: 4px 12px; font-size: 12px; font-weight: 600; text-align: center; display: flex; justify-content: center; align-items: center; gap: 8px; }
     .sync-bar.ok { background: #ecfdf5; color: #065f46; border-bottom: 1px solid #a7f3d0; }
     .sync-bar.pending { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; }
     .sync-bar.error { background: #fee2e2; color: #b91c1c; border-bottom: 1px solid #fecaca; cursor: pointer; }
+
 
     .login-box, .mode-box { padding: 28px 20px; }
     .login-box h2, .mode-box h2 { margin-top: 0; color: #0f766e; text-align: center; }
@@ -30,6 +33,7 @@
     .field input, .field select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
     .btn-primary { width: 100%; padding: 14px; background: #0f766e; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
     .btn-primary:disabled { background: #94a3b8; }
+
 
     .mode-card { width: 100%; text-align: left; padding: 16px 16px; margin-bottom: 12px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 14px; }
     .mode-card:active { transform: scale(0.99); }
@@ -42,6 +46,7 @@
     .mode-title { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
     .mode-desc { font-size: 13px; color: #475569; line-height: 1.35; }
 
+
     /* 即時鏡頭掃碼區 */
     .scanner-wrap { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
     #live-reader { width: 100%; min-height: 240px; border-radius: 12px; overflow: hidden; background: #0f172a; }
@@ -50,6 +55,7 @@
     .manual-scan-row { display: flex; gap: 6px; }
     .manual-scan-row input { flex: 1; padding: 10px 12px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 8px; }
     .manual-scan-row button { padding: 10px 16px; background: #0f766e; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+
 
     .filter-bar { padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
     .select-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 5px; }
@@ -61,7 +67,9 @@
     .toggle-btn.mode-recount { background: #2563eb; color: #fff; border-color: #2563eb; }
     .toggle-btn.mode-warn { background: #d97706; color: #fff; border-color: #d97706; }
 
+
     .progress-bar { padding: 4px 12px; background: #e2e8f0; font-size: 12px; display: flex; justify-content: space-between; color: #334155; font-weight: 600; }
+
 
     .card { padding: 8px 12px 0; flex: 1; display: flex; flex-direction: column; }
     .loc-badge { display: inline-block; background: #0f766e; color: #fff; font-size: 16px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
@@ -70,6 +78,10 @@
     .seq-tag { float: right; font-size: 12px; color: #64748b; margin-top: 4px; }
     .med-name { font-size: 15px; font-weight: 700; margin: 5px 0 2px; line-height: 1.3; color: #0f172a; }
     .med-sub { font-size: 12px; color: #64748b; margin-bottom: 5px; }
+    .med-sub-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .med-sub-row .med-sub { margin-bottom: 0; }
+    .stock-badge { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 6px; white-space: nowrap; }
+
 
     .record-box { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 8px; padding: 5px 8px; margin-bottom: 6px; font-size: 12px; line-height: 1.35; }
     .record-box.has-diff { background: #fffbeb; border-color: #fcd34d; }
@@ -78,6 +90,7 @@
     .rec-line.recount-line { color: #1e40af; border-top: 1px dashed #cbd5e1; margin-top: 3px; padding-top: 3px; }
     .diff-badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #dcfce7; color: #166534; white-space: nowrap; }
     .diff-badge.warn { background: #fee2e2; color: #b91c1c; }
+
 
     .qty-box { background: #f8fafc; border: 2px solid #0f766e; border-radius: 10px; padding: 4px 10px; margin-bottom: 6px; }
     .qty-box.recount-mode { border-color: #2563eb; }
@@ -88,12 +101,14 @@
     .qty-display { font-size: 24px; font-weight: 700; text-align: right; color: #0f172a; min-height: 28px; word-break: break-all; }
     .note-input { width: 100%; padding: 6px 8px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 6px; }
 
+
     .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 6px; }
     .calc-btn { padding: 8px 0; font-size: 18px; font-weight: 600; border: none; border-radius: 8px; background: #e2e8f0; color: #1e293b; cursor: pointer; }
     .calc-btn:active { background: #cbd5e1; }
     .calc-btn.op { background: #fef3c7; color: #92400e; }
     .calc-btn.clear { background: #fee2e2; color: #991b1b; }
     .calc-btn.eq { background: #dbeafe; color: #1e40af; }
+
 
     .nav-row {
       display: grid; grid-template-columns: 1fr 2.2fr 1fr; gap: 8px;
@@ -105,8 +120,10 @@
     .save-btn { background: #0f766e; color: #fff; border: none; }
     .recount-btn { background: #2563eb; color: #fff; border: none; }
 
+
     .sub-action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; padding-bottom: 8px; gap: 8px; }
     .sub-action-btn { flex: 1; padding: 6px; font-size: 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer; }
+
 
     .dash-wrap { padding: 12px; flex: 1; background: #f8fafc; }
     .dash-summary { background: #0f766e; color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
@@ -125,6 +142,7 @@
     .bar-fill.recount { background: #2563eb; }
     .bar-pct { width: 78px; text-align: right; font-weight: 700; color: #334155; flex-shrink: 0; }
 
+
     .audit-assign-bar { background: #fef3c7; color: #92400e; padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #fde68a; }
     .audit-scope-btn { background: #fff; border: 1px solid #d97706; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .audit-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
@@ -135,6 +153,7 @@
     .audit-err-btn.missing { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
     .audit-err-btn.wrong { background: #fffbeb; color: #b45309; border-color: #fbbf24; }
     .audit-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: sticky; bottom: 0; background: #fff; padding: 10px 0; margin-top: auto; border-top: 1px solid #e2e8f0; }
+
 
     /* AI 拍照數藥彈窗樣式 */
     .ai-modal { background: #fff; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -159,6 +178,7 @@
     .ai-slider-row input { flex: 1; }
     .ai-status-log { font-size: 11px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; word-break: break-all; }
 
+
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
     .modal { background: #fff; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; border-radius: 12px; padding: 20px; }
     .modal h3 { margin-top: 0; color: #0f766e; }
@@ -169,6 +189,7 @@
 </head>
 <body>
 <div class="container">
+
 
   <!-- 1. 登入畫面 -->
   <div id="loginView" class="login-box">
@@ -190,6 +211,7 @@
     </div>
     <p id="loginErr" style="color:#dc2626; text-align:center; font-size:14px;"></p>
   </div>
+
 
   <!-- 2. 模式選擇畫面 -->
   <div id="modeView" class="mode-box hidden">
@@ -235,6 +257,7 @@
     <button class="nav-btn" style="width:100%; margin-top:8px;" onclick="logout()">登出切換人員</button>
   </div>
 
+
   <!-- 3. 正式盤點作業畫面 -->
   <div id="mainView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
     <div class="header">
@@ -246,7 +269,9 @@
       </div>
     </div>
 
+
     <div id="syncBar" class="sync-bar ok" onclick="manualRetrySync()">✅ 資料已全部同步</div>
+
 
     <div id="zoneControls">
       <div class="filter-bar">
@@ -265,6 +290,7 @@
         <span id="indexText">第 0 / 0 筆</span>
       </div>
     </div>
+
 
     <!-- 即時鏡頭掃碼畫面 -->
     <div id="scannerView" class="scanner-wrap hidden">
@@ -289,9 +315,11 @@
       </div>
     </div>
 
+
     <div id="emptyState" class="hidden" style="padding:40px 20px; text-align:center; color:#64748b;">
       此篩選條件下沒有藥品（或已全部完成 🎉）
     </div>
+
 
     <div id="cardView" class="card hidden">
       <div>
@@ -299,8 +327,12 @@
         <span id="dispSeq" class="seq-tag"></span>
       </div>
       <div id="dispName" class="med-name"></div>
-      <div id="dispSub" class="med-sub"></div>
+      <div class="med-sub-row">
+        <div id="dispSub" class="med-sub"></div>
+        <span id="dispBookStock" class="stock-badge hidden"></span>
+      </div>
       <div id="recordBox" class="record-box hidden"></div>
+
 
       <div id="qtyBox" class="qty-box">
         <div class="qty-top-row">
@@ -310,7 +342,9 @@
         <div id="qtyDisplay" class="qty-display">0</div>
       </div>
 
+
       <input type="text" id="noteInput" class="note-input" placeholder="備註（選填，如：近效期、破損、點錯原因）">
+
 
       <div class="calc-grid">
         <button class="calc-btn clear" onclick="calcClear()">C</button>
@@ -318,25 +352,30 @@
         <button class="calc-btn op" onclick="calcInput('/')">÷</button>
         <button class="calc-btn op" onclick="calcInput('*')">×</button>
 
+
         <button class="calc-btn" onclick="calcInput('7')">7</button>
         <button class="calc-btn" onclick="calcInput('8')">8</button>
         <button class="calc-btn" onclick="calcInput('9')">9</button>
         <button class="calc-btn op" onclick="calcInput('-')">-</button>
+
 
         <button class="calc-btn" onclick="calcInput('4')">4</button>
         <button class="calc-btn" onclick="calcInput('5')">5</button>
         <button class="calc-btn" onclick="calcInput('6')">6</button>
         <button class="calc-btn op" onclick="calcInput('+')">+</button>
 
+
         <button class="calc-btn" onclick="calcInput('1')">1</button>
         <button class="calc-btn" onclick="calcInput('2')">2</button>
         <button class="calc-btn" onclick="calcInput('3')">3</button>
         <button class="calc-btn eq" onclick="calcEval()">=</button>
 
+
         <button class="calc-btn" style="grid-column: span 2;" onclick="calcInput('0')">0</button>
         <button class="calc-btn" onclick="calcInput('.')">.</button>
         <button class="calc-btn op" onclick="calcInput('00')">00</button>
       </div>
+
 
       <div id="navRow" class="nav-row">
         <button id="prevBtn" class="nav-btn" onclick="moveItem(-1)">◀ 上一筆</button>
@@ -346,12 +385,14 @@
         <button id="nextBtn" class="nav-btn" onclick="moveItem(1)">跳過 ▶</button>
       </div>
 
+
       <div id="subActionRow" class="sub-action-row hidden">
         <button class="sub-action-btn" onclick="copyInitialQty()">📋 帶入初盤數量</button>
         <button class="sub-action-btn" onclick="submitCount('initial')">✏️ 修改初盤紀錄</button>
       </div>
     </div>
   </div>
+
 
   <!-- 4. 盤點進度儀表板 -->
   <div id="dashboardView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
@@ -371,6 +412,7 @@
     </div>
   </div>
 
+
   <!-- 5. 料位號查核模式 -->
   <div id="auditView" class="hidden" style="display:flex; flex-direction:column; flex:1;">
     <div class="header" style="background:#b45309;">
@@ -381,12 +423,15 @@
       </div>
     </div>
 
+
     <div id="auditSyncBar" class="sync-bar ok" onclick="manualRetrySync()">✅ 資料已全部同步</div>
+
 
     <div class="audit-assign-bar">
       <span id="auditAssignText">負責區域載入中...</span>
       <button id="auditScopeBtn" class="audit-scope-btn" onclick="toggleAuditScope()">切換：全部區域</button>
     </div>
+
 
     <div class="filter-bar">
       <div class="select-row">
@@ -400,14 +445,17 @@
       </div>
     </div>
 
+
     <div class="progress-bar">
       <span id="audProgressText">已查 0 / 0 ｜ 異常 0</span>
       <span id="audIndexText">第 0 / 0 筆</span>
     </div>
 
+
     <div id="auditEmptyState" class="hidden" style="padding:40px 20px; text-align:center; color:#64748b;">
       此範圍內沒有待查核料位（已全部完成 🎉）
     </div>
+
 
     <div id="auditCardView" class="card hidden">
       <div>
@@ -418,7 +466,9 @@
       <div id="audDispSub" class="med-sub" style="margin-bottom:10px;"></div>
       <div id="audRecordBox" class="record-box hidden"></div>
 
+
       <input type="text" id="audNoteInput" class="note-input" style="padding:10px;" placeholder="備註／實際正確料位號（若料位號錯誤可填此欄）">
+
 
       <div class="audit-actions">
         <button class="audit-ok-btn" onclick="submitAuditResult('正確')">✅ 正確（下一筆）</button>
@@ -428,6 +478,7 @@
         </div>
       </div>
 
+
       <div class="audit-nav-row">
         <button class="nav-btn" onclick="moveAuditItem(-1)">◀ 上一筆</button>
         <button class="nav-btn" onclick="moveAuditItem(1)">跳過 ▶</button>
@@ -435,6 +486,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- AI 拍照數藥彈窗（外部獨立模式 & 盤點內共用） -->
 <div id="aiCountModal" class="modal-bg hidden">
@@ -447,12 +499,14 @@
       </div>
     </div>
 
+
     <div class="ai-btn-row">
       <button type="button" id="aiBtnCamera" class="ai-btn ai-btn-primary" disabled onclick="document.getElementById('aiInputCamera').click()">📷 拍照數藥</button>
       <button type="button" id="aiBtnGallery" class="ai-btn ai-btn-secondary" disabled onclick="document.getElementById('aiInputGallery').click()">🖼️ 相簿選圖</button>
     </div>
     <input id="aiInputCamera" type="file" accept="image/*" capture="environment" class="hidden" onchange="aiHandleImageFile(event)">
     <input id="aiInputGallery" type="file" accept="image/*" class="hidden" onchange="aiHandleImageFile(event)">
+
 
     <div class="ai-count-bar">
       <div>
@@ -465,12 +519,14 @@
       </div>
     </div>
 
+
     <div class="ai-canvas-wrap">
       <div id="aiPlaceholder" class="ai-placeholder">
         模型就緒後，點上方「📷 拍照數藥」<br>建議將裸錠單層平鋪、不重疊，從正上方拍攝
       </div>
       <canvas id="aiResultCanvas" class="hidden"></canvas>
     </div>
+
 
     <div class="ai-slider-row">
       <label for="aiConfSlider">門檻：<b id="aiConfText">0.35</b></label>
@@ -479,11 +535,13 @@
       <button type="button" class="ai-btn-outline" style="border-radius:6px; cursor:pointer;" onclick="aiResetManual()">↩️ 重設</button>
     </div>
 
+
     <!-- 盤點內模式專用按鈕 -->
     <div id="aiInventoryActions" class="ai-btn-row hidden">
       <button type="button" class="ai-btn ai-btn-secondary" onclick="aiApplyToInventory(true)">➕ 累加至算式</button>
       <button type="button" class="ai-btn ai-btn-primary" onclick="aiApplyToInventory(false)">✅ 填入盤點數量</button>
     </div>
+
 
     <!-- 外部獨立模式專用按鈕 -->
     <div id="aiStandaloneActions" class="ai-btn-row hidden">
@@ -491,9 +549,11 @@
       <button type="button" class="ai-btn ai-btn-primary" onclick="closeAiCountModal()">返回主選單</button>
     </div>
 
+
     <div id="aiStatusLog" class="ai-status-log">等待啟動...</div>
   </div>
 </div>
+
 
 <!-- 綁定條碼彈窗 -->
 <div id="bindModal" class="modal-bg hidden">
@@ -507,6 +567,7 @@
     <button class="nav-btn" style="width:100%;" onclick="closeBindModal()">取消</button>
   </div>
 </div>
+
 
 <!-- 臨時補登彈窗 -->
 <div id="addModal" class="modal-bg hidden">
@@ -522,6 +583,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- 架上多藥回報彈窗 -->
 <div id="auditExtraModal" class="modal-bg hidden">
@@ -544,12 +606,15 @@
   </div>
 </div>
 
+
 <div id="toast" class="toast hidden"></div>
+
 
 <script>
   // ================= ⚠️ 請把下方換成你的 Apps Script 部署網址（/exec 結尾） =================
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxFRd0Su8bdEoDH_KEPQ8gpzO_Oh4e7MQwzY1Bmcbd8SRlXGj7YutXgRSPpdLVOybsH/exec';
   // ======================================================================================
+
 
   async function callApi(action, payload = {}) {
     const resp = await fetch(GAS_API_URL, {
@@ -560,6 +625,7 @@
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     return await resp.json();
   }
+
 
   let currentUser = '';
   let appMode = 'zone';
@@ -573,9 +639,11 @@
   let expr = '';
   let lastFailedCode = '';
 
+
   // 即時鏡頭掃碼器狀態
   let liveScanner = null;
   let isScannerRunning = false;
+
 
   // 料位號查核狀態
   let auditOnlyMine = true;
@@ -583,13 +651,16 @@
   let auditFilteredItems = [];
   let auditIndex = 0;
 
+
   const MAJOR_PRIORITY = [
     "1'台", "2'台", '1台', '2台', "1'及2'共用", '1及2共用',
     '1F冰箱', '1F備藥區', '1F分包機', '1F管制藥', '急診兒科', 'B1藥局', '其他'
   ];
 
+
   // ================= 掃碼成功提示音 =================
   let voiceReadEnabled = false;
+
 
   function toggleVoiceRead() {
     if (!('speechSynthesis' in window)) {
@@ -605,6 +676,7 @@
     else window.speechSynthesis.cancel();
   }
 
+
   function speakDrugName(text) {
     if (!text || !('speechSynthesis' in window)) return;
     try {
@@ -615,6 +687,7 @@
       window.speechSynthesis.speak(utter);
     } catch (e) {}
   }
+
 
   function playBeep() {
     try {
@@ -632,12 +705,14 @@
     } catch (e) {}
   }
 
+
   // ================= 背景同步佇列 =================
   const QUEUE_KEY = 'inv_sync_queue';
   let syncQueue = [];
   let isSyncing = false;
   let syncHasError = false;
   let retryTimer = null;
+
 
   function loadQueueFromStorage() {
     try {
@@ -729,11 +804,13 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
+
   // ================= 啟動時檢查 4 小時 Token =================
   window.onload = async () => {
     loadQueueFromStorage();
     const savedUser = localStorage.getItem('inv_user');
     if (savedUser) document.getElementById('loginUser').value = savedUser;
+
 
     const savedToken = localStorage.getItem('inv_token');
     const savedExp = Number(localStorage.getItem('inv_exp') || 0);
@@ -761,6 +838,7 @@
     }
   };
 
+
   function isCounted(val) { return val !== '' && val !== null && val !== undefined; }
   function toHalf(str) { return String(str || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)); }
   function showToast(msg) {
@@ -782,18 +860,22 @@
     ];
   }
 
+
   function onAuthSuccess(res) {
     currentUser = res.user;
     localStorage.setItem('inv_user', res.user);
     if (res.token) localStorage.setItem('inv_token', res.token);
     if (res.expiresAt) localStorage.setItem('inv_exp', String(res.expiresAt));
 
+
     allItems = res.items || [];
     barcodeMap = res.barcodeMap || {};
     enableAudit = res.enableAudit !== false;
     auditAssignments = res.auditAssignments || [];
 
+
     document.getElementById('modeAuditCard').classList.toggle('hidden', !enableAudit);
+
 
     loadQueueFromStorage();
     if (syncQueue.length > 0) {
@@ -817,6 +899,7 @@
     }
     updateSyncBar();
 
+
     document.getElementById('userDisplay').textContent = currentUser;
     document.getElementById('auditUserDisplay').textContent = currentUser;
     document.getElementById('modeUserDisplay').textContent = currentUser;
@@ -826,6 +909,7 @@
     initFilters();
   }
 
+
   async function doLogin() {
     const user = document.getElementById('loginUser').value.trim();
     const pwd = document.getElementById('loginPwd').value.trim();
@@ -834,6 +918,7 @@
     err.textContent = '';
     btn.disabled = true;
     btn.textContent = '載入中...';
+
 
     try {
       const res = await callApi('loginAndLoadData', { userName: user, password: pwd });
@@ -848,12 +933,14 @@
     }
   }
 
+
   function enterMode(mode) {
     appMode = mode;
     document.getElementById('modeView').classList.add('hidden');
     document.getElementById('mainView').classList.remove('hidden');
     document.getElementById('modeBadge').textContent = mode === 'scan' ? '掃碼' : '區域';
     updateSyncBar();
+
 
     if (mode === 'zone') {
       stopLiveScanner();
@@ -867,11 +954,13 @@
     }
   }
 
+
   function backToModeSelect() {
     stopLiveScanner();
     document.getElementById('mainView').classList.add('hidden');
     document.getElementById('modeView').classList.remove('hidden');
   }
+
 
   function logout() {
     if (syncQueue.length > 0) {
@@ -891,15 +980,18 @@
     document.getElementById('loginView').classList.remove('hidden');
   }
 
+
   // ================= 即時鏡頭掃碼模式 =================
   let currentZoom = 1;
   let torchOn = false;
+
 
   async function applyCameraEnhancements() {
     if (!liveScanner || !isScannerRunning) return;
     try {
       const caps = liveScanner.getRunningTrackCapabilities ? liveScanner.getRunningTrackCapabilities() : {};
       const adv = [];
+
 
       if (caps.focusMode && caps.focusMode.includes('continuous')) {
         adv.push({ focusMode: 'continuous' });
@@ -912,16 +1004,19 @@
         document.getElementById('zoomBtn').textContent = '🔍 變焦：不支援';
       }
 
+
       if (adv.length > 0) {
         await liveScanner.applyVideoConstraints({ advanced: adv });
       }
     } catch (e) {}
   }
 
+
   async function toggleZoom() {
     currentZoom = (currentZoom === 2) ? 1 : 2;
     await applyCameraEnhancements();
   }
+
 
   async function toggleTorch() {
     if (!liveScanner || !isScannerRunning) return;
@@ -935,6 +1030,7 @@
     }
   }
 
+
   async function startLiveScanner() {
     const statusEl = document.getElementById('scanStatus');
     statusEl.classList.remove('error');
@@ -942,6 +1038,7 @@
     torchOn = false;
     const tBtn = document.getElementById('torchBtn');
     if (tBtn) tBtn.textContent = '💡 補光燈：關';
+
 
     try {
       if (!liveScanner) {
@@ -955,6 +1052,7 @@
           Html5QrcodeSupportedFormats.DATA_MATRIX
         ] : undefined;
 
+
         liveScanner = new Html5Qrcode('live-reader', {
           formatsToSupport: formats,
           experimentalFeatures: { useBarCodeDetectorIfSupported: true },
@@ -962,6 +1060,7 @@
         });
       }
       if (isScannerRunning) return;
+
 
       await liveScanner.start(
         { facingMode: 'environment' },
@@ -994,6 +1093,7 @@
     }
   }
 
+
   async function stopLiveScanner() {
     if (liveScanner && isScannerRunning) {
       try {
@@ -1004,6 +1104,7 @@
     }
   }
 
+
   function openScannerView() {
     document.getElementById('cardView').classList.add('hidden');
     document.getElementById('scanNotFoundBox').classList.add('hidden');
@@ -1012,6 +1113,7 @@
     startLiveScanner();
   }
 
+
   function handleManualCode() {
     const val = document.getElementById('manualCodeInput').value.trim();
     if (val) {
@@ -1019,6 +1121,7 @@
       onCodeDetected(val);
     }
   }
+
 
   function findDrugByCode(rawCode) {
     const norm = normalizeBarcode(rawCode);
@@ -1040,6 +1143,7 @@
     }) || null;
   }
 
+
   function onCodeDetected(code) {
     const norm = normalizeBarcode(code);
     const match = findDrugByCode(code);
@@ -1056,11 +1160,13 @@
       seq: 'SCAN-' + Date.now().toString().slice(-6),
       major: '掃碼盤點', group: '', subcat: '免管料位（直接累加）', loc: '掃碼盤點',
       fdxid: match.fdxid, name: match.name,
+      bookStock: match.bookStock !== undefined ? match.bookStock : '',
       qty: '', user: '', time: '', reQty: '', reUser: '', reTime: '', note: ''
     }];
     currentIndex = 0;
     renderCurrent();
   }
+
 
   // ================= 現場綁定條碼 =================
   function openBindModal() {
@@ -1115,6 +1221,7 @@
     }
   }
   function openAddFromScan() { document.getElementById('addId').value = lastFailedCode; openAddModal(); }
+
 
   // ================= 區域／調劑台模式篩選 =================
   function initFilters() {
@@ -1182,6 +1289,7 @@
     return p.length > 1 ? p[1].slice(0, 5) : t;
   }
 
+
   // ================= 盤點卡片與計算機 =================
   function renderCurrent() {
     if (filteredItems.length === 0) {
@@ -1195,12 +1303,15 @@
     document.getElementById('cardView').classList.remove('hidden');
     document.getElementById('emptyState').classList.add('hidden');
 
+
     if (currentIndex >= filteredItems.length) currentIndex = filteredItems.length - 1;
     if (currentIndex < 0) currentIndex = 0;
+
 
     const item = filteredItems[currentIndex];
     const isScan = appMode === 'scan';
     if (!isScan) document.getElementById('indexText').textContent = `第 ${currentIndex + 1} / ${filteredItems.length} 筆`;
+
 
     const locEl = document.getElementById('dispLoc');
     locEl.classList.toggle('scan-badge', isScan);
@@ -1208,18 +1319,29 @@
     document.getElementById('dispSeq').textContent = isScan ? '直接累加' : `#${item.seq}`;
     document.getElementById('dispName').textContent = item.name;
     document.getElementById('dispSub').textContent = `藥碼：${item.fdxid} ｜ ${item.subcat}`;
+    const stockEl = document.getElementById('dispBookStock');
+    if (isCounted(item.bookStock)) {
+      stockEl.textContent = `🏥 醫院總庫存：${item.bookStock}`;
+      stockEl.classList.remove('hidden');
+    } else {
+      stockEl.textContent = '';
+      stockEl.classList.add('hidden');
+    }
     document.getElementById('noteInput').value = item.note || '';
+
 
     document.getElementById('navRow').classList.toggle('scan-nav', isScan);
     document.getElementById('prevBtn').classList.toggle('hidden', isScan);
     document.getElementById('nextBtn').classList.toggle('hidden', isScan);
     document.getElementById('backScanBtn').classList.toggle('hidden', !isScan);
 
+
     const recordBox = document.getElementById('recordBox');
     const qtyBox = document.getElementById('qtyBox');
     const initBtn = document.getElementById('saveInitBtn');
     const recountBtn = document.getElementById('saveRecountBtn');
     const subRow = document.getElementById('subActionRow');
+
 
     if (isScan) {
       recordBox.classList.add('hidden');
@@ -1233,9 +1355,11 @@
       return;
     }
 
+
     const hasInit = isCounted(item.qty);
     const hasRecount = isCounted(item.reQty);
     initBtn.textContent = '儲存初盤並下一筆 ▶';
+
 
     if (hasInit) {
       let html = `<div class="rec-line"><span><strong>初盤：${item.qty}</strong>（${item.user} ${shortTime(item.time)}）</span></div>`;
@@ -1249,6 +1373,7 @@
       recordBox.innerHTML = html;
       recordBox.classList.remove('hidden');
       recordBox.classList.toggle('has-diff', hasDiff);
+
 
       qtyBox.classList.add('recount-mode');
       initBtn.classList.add('hidden');
@@ -1266,6 +1391,7 @@
     }
     updateCalcDisplay();
   }
+
 
   function copyInitialQty() {
     if (filteredItems.length === 0) return;
@@ -1300,15 +1426,19 @@
     renderCurrent();
   }
 
+
   function submitCount(mode) {
     if (filteredItems.length === 0) return;
     const item = filteredItems[currentIndex];
     if (expr === '' && !confirm('您尚未輸入數字，確定要將數量記為「0」嗎？')) return;
 
+
     const qty = expr === '' ? 0 : safeEval(expr);
     if (isNaN(qty) || qty < 0) { alert('數量格式不正確！'); return; }
 
+
     const note = document.getElementById('noteInput').value.trim();
+
 
     if (appMode === 'scan') {
       enqueueJob('count', {
@@ -1319,6 +1449,7 @@
       openScannerView();
       return;
     }
+
 
     if (mode === 'initial' && isCounted(item.qty)) {
       if (!confirm(`確定要將初盤數量從 ${item.qty}（${item.user}）修改為 ${qty} 嗎？`)) return;
@@ -1332,6 +1463,7 @@
       }
     }
 
+
     const nowStr = nowLocalStr();
     if (mode === 'recount') {
       item.reQty = qty; item.reUser = currentUser; item.reTime = nowStr;
@@ -1340,12 +1472,15 @@
     }
     item.note = note;
 
+
     enqueueJob('count', {
       seq: item.seq, fdxid: item.fdxid, loc: `${item.major}-${item.loc}`, name: item.name,
       qty, user: currentUser, note, mode
     });
 
+
     showToast(mode === 'recount' ? `已記錄復盤 ${item.loc}：${qty}` : `已記錄初盤 ${item.loc}：${qty}`);
+
 
     if (filterMode !== 'ALL') {
       applyFilter();
@@ -1356,6 +1491,7 @@
     }
   }
 
+
   function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
   function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
   function submitExtra() {
@@ -1364,6 +1500,7 @@
     const name = document.getElementById('addName').value.trim();
     const qty = Number(document.getElementById('addQty').value);
     if (!loc || !name || isNaN(qty)) { alert('請填寫料位、藥名與數量'); return; }
+
 
     enqueueJob('count', {
       seq: 'ADD-' + Date.now().toString().slice(-4),
@@ -1378,8 +1515,10 @@
     if (appMode === 'scan') openScannerView();
   }
 
+
   // ================= 盤點進度儀表板 =================
   let dashCache = null;
+
 
   function openDashboard() {
     stopLiveScanner();
@@ -1435,9 +1574,11 @@
       <div style="font-size:12px; opacity:0.85;">最後盤點時間：${fmtDashTime(ov.lastTime)}</div>
     `;
 
+
     const filterMajor = document.getElementById('dashFilterMajor').value;
     const listEl = document.getElementById('dashList');
     let html = '';
+
 
     dashCache.sections.forEach(sec => {
       if (filterMajor !== 'ALL' && sec.major !== filterMajor) return;
@@ -1463,8 +1604,10 @@
       });
     });
 
+
     listEl.innerHTML = html || '<div style="text-align:center; color:#64748b; padding:24px;">無資料</div>';
   }
+
 
   // ================= 料位號查核模式 =================
   function getMyAssignments() {
@@ -1485,6 +1628,7 @@
     document.getElementById('dashboardView').classList.add('hidden');
     document.getElementById('auditView').classList.remove('hidden');
     updateSyncBar();
+
 
     const mine = getMyAssignments();
     auditOnlyMine = mine.length > 0;
@@ -1608,8 +1752,10 @@
     document.getElementById('auditCardView').classList.remove('hidden');
     document.getElementById('auditEmptyState').classList.add('hidden');
 
+
     if (auditIndex >= auditFilteredItems.length) auditIndex = auditFilteredItems.length - 1;
     if (auditIndex < 0) auditIndex = 0;
+
 
     const item = auditFilteredItems[auditIndex];
     document.getElementById('audIndexText').textContent = `第 ${auditIndex + 1} / ${auditFilteredItems.length} 筆`;
@@ -1618,6 +1764,7 @@
     document.getElementById('audDispName').textContent = item.name;
     document.getElementById('audDispSub').textContent = `藥碼：${item.fdxid} ｜ ${item.subcat}`;
     document.getElementById('audNoteInput').value = item.auditNote || '';
+
 
     const recBox = document.getElementById('audRecordBox');
     if (item.auditStatus) {
@@ -1639,11 +1786,13 @@
     const item = auditFilteredItems[auditIndex];
     let note = document.getElementById('audNoteInput').value.trim();
 
+
     if (status === '料位號錯誤' && !note) {
       const input = prompt(`「${item.name}」料位號錯誤，請輸入正確的料位號或說明（可直接按確定略過）：`, '');
       if (input === null) return;
       note = input.trim();
     }
+
 
     const nowStr = nowLocalStr();
     item.auditStatus = status;
@@ -1651,13 +1800,16 @@
     item.auditUser = currentUser;
     item.auditTime = nowStr;
 
+
     enqueueJob('audit', {
       seq: item.seq, major: item.major, group: item.group, loc: item.loc,
       fdxid: item.fdxid, name: item.name, status: status, note: note,
       user: currentUser, type: '料位查核'
     });
 
+
     showToast(`${item.loc}：${status}`);
+
 
     if (auditFilterMode !== 'ALL') {
       applyAuditFilter();
@@ -1667,6 +1819,7 @@
       else { renderAuditCurrent(); showToast('已是本區最後一筆！'); }
     }
   }
+
 
   // ================= 架上多藥回報彈窗 =================
   function openAuditExtraModal() {
@@ -1716,6 +1869,7 @@
     const note = document.getElementById('audExtraNote').value.trim();
     if (!loc || !name) { alert('請填寫「實際所在料位號」與「藥品名稱」'); return; }
 
+
     const curMajor = document.getElementById('audMajor').value !== 'ALL'
       ? document.getElementById('audMajor').value
       : (auditFilteredItems.length > 0 ? auditFilteredItems[auditIndex].major : '');
@@ -1723,20 +1877,24 @@
       ? document.getElementById('audGroup').value
       : (auditFilteredItems.length > 0 ? auditFilteredItems[auditIndex].group : '');
 
+
     enqueueJob('audit', {
       seq: 'EXTRA-' + Date.now().toString().slice(-5),
       major: curMajor, group: curGroup, loc: loc, fdxid: fdxid, name: name,
       status: '架上多出此藥', note: note, user: currentUser, type: '架上多藥'
     });
 
+
     showToast(`已回報架上多藥：${name}`);
     closeAuditExtraModal();
   }
+
 
   // ================= AI 拍照數藥模組（延遲載入 ONNX） =================
   const AI_MODEL_URL = './best.onnx';
   const AI_INPUT_SIZE = 640;
   const AI_IOU_THRESH = 0.45;
+
 
   let aiSession = null;
   let aiIsLoading = false;
@@ -1747,6 +1905,7 @@
   let aiConfThreshold = 0.35;
   let aiDrawMode = 'dot'; // 'dot' | 'box'
 
+
   function aiSetStatus(state, badgeText, logHtml) {
     const badge = document.getElementById('aiModelBadge');
     badge.className = 'ai-badge ' + state;
@@ -1756,6 +1915,7 @@
     document.getElementById('aiBtnCamera').disabled = !ready;
     document.getElementById('aiBtnGallery').disabled = !ready;
   }
+
 
   async function aiEnsureModelLoaded() {
     if (aiSession || aiIsLoading) return;
@@ -1784,6 +1944,7 @@
     }
   }
 
+
   function openAiCountModal(context) {
     aiModalContext = context;
     document.getElementById('aiInventoryActions').classList.toggle('hidden', context !== 'inventory');
@@ -1792,9 +1953,11 @@
     aiEnsureModelLoaded();
   }
 
+
   function closeAiCountModal() {
     document.getElementById('aiCountModal').classList.add('hidden');
   }
+
 
   function aiPreprocess(img) {
     const target = AI_INPUT_SIZE;
@@ -1804,6 +1967,7 @@
     const padX = Math.floor((target - newW) / 2);
     const padY = Math.floor((target - newH) / 2);
 
+
     const off = document.createElement('canvas');
     off.width = target;
     off.height = target;
@@ -1811,6 +1975,7 @@
     octx.fillStyle = 'rgb(114, 114, 114)';
     octx.fillRect(0, 0, target, target);
     octx.drawImage(img, padX, padY, newW, newH);
+
 
     const imgData = octx.getImageData(0, 0, target, target).data;
     const floatData = new Float32Array(3 * target * target);
@@ -1824,6 +1989,7 @@
     return { tensor: new ort.Tensor('float32', floatData, [1, 3, target, target]), scale, padX, padY };
   }
 
+
   function aiMakeBox(x1, y1, x2, y2, score, imgW, imgH) {
     const cx1 = Math.max(0, Math.min(imgW, x1));
     const cy1 = Math.max(0, Math.min(imgH, y1));
@@ -1831,6 +1997,7 @@
     const cy2 = Math.max(0, Math.min(imgH, y2));
     return { x1: cx1, y1: cy1, x2: cx2, y2: cy2, cx: (cx1 + cx2) / 2, cy: (cy1 + cy2) / 2, score, manual: false };
   }
+
 
   function aiRunNMS(boxes, iouThresh) {
     boxes.sort((a, b) => b.score - a.score);
@@ -1850,11 +2017,13 @@
     return kept;
   }
 
+
   function aiParseOutput(outTensor, scale, padX, padY, imgW, imgH) {
     const data = outTensor.data;
     const dims = outTensor.dims;
     const minKeep = 0.08;
     const boxes = [];
+
 
     if (dims.length === 3 && dims[2] === 6) {
       for (let i = 0; i < dims[1]; i++) {
@@ -1869,6 +2038,7 @@
       }
       return boxes;
     }
+
 
     if (dims.length === 3 && dims[1] < dims[2]) {
       const anchors = dims[2], numClasses = dims[1] - 4;
@@ -1891,6 +2061,7 @@
     throw new Error('不支援的模型輸出維度：' + JSON.stringify(dims));
   }
 
+
   function aiHandleImageFile(e) {
     const file = e.target.files[0];
     if (!file || !aiSession) return;
@@ -1904,6 +2075,7 @@
     };
     img.src = url;
   }
+
 
   async function aiRunInference(img) {
     document.getElementById('aiSubInfo').textContent = '⏳ AI 辨識計算中...';
@@ -1927,10 +2099,12 @@
     }
   }
 
+
   function aiApplyThresholdAndDraw() {
     aiActivePoints = aiRawDetections.filter(d => d.score >= aiConfThreshold).map(d => ({ ...d }));
     aiRenderCanvas();
   }
+
 
   function aiRenderCanvas() {
     if (!aiCurrentImage) return;
@@ -1939,14 +2113,17 @@
     document.getElementById('aiPlaceholder').classList.add('hidden');
     canvas.classList.remove('hidden');
 
+
     canvas.width = aiCurrentImage.naturalWidth;
     canvas.height = aiCurrentImage.naturalHeight;
     ctx.drawImage(aiCurrentImage, 0, 0);
+
 
     const base = Math.max(canvas.width, canvas.height);
     const radius = Math.max(12, Math.round(base * 0.015));
     const fontSize = Math.max(12, Math.round(radius * 1.1));
     const lineW = Math.max(2, Math.round(base * 0.003));
+
 
     aiActivePoints.forEach((p, idx) => {
       const color = p.manual ? '#16a34a' : '#ef4444';
@@ -1963,6 +2140,7 @@
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
+
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold ${fontSize}px sans-serif`;
       ctx.textAlign = 'center';
@@ -1970,8 +2148,10 @@
       ctx.fillText(String(idx + 1), p.cx, p.cy + 1);
     });
 
+
     document.getElementById('aiCountValue').textContent = aiActivePoints.length;
   }
+
 
   document.getElementById('aiResultCanvas').addEventListener('click', (e) => {
     if (!aiCurrentImage) return;
@@ -1981,16 +2161,19 @@
     const y = (e.clientY - rect.top) * (canvas.height / rect.height);
     const hitR = Math.max(24, Math.max(canvas.width, canvas.height) * 0.028);
 
+
     let nearest = -1, minDist = Infinity;
     aiActivePoints.forEach((p, i) => {
       const d = Math.hypot(p.cx - x, p.cy - y);
       if (d < hitR && d < minDist) { minDist = d; nearest = i; }
     });
 
+
     if (nearest >= 0) aiActivePoints.splice(nearest, 1);
     else aiActivePoints.push({ cx: x, cy: y, x1: x, y1: y, x2: x, y2: y, score: 1, manual: true });
     aiRenderCanvas();
   });
+
 
   function aiOnConfChange(val) {
     aiConfThreshold = parseFloat(val);
