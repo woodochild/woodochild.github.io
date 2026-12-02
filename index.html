@@ -21,7 +21,8 @@
 
 
     .sync-bar { padding: 4px 12px; font-size: 12px; font-weight: 600; text-align: center; display: flex; justify-content: center; align-items: center; gap: 8px; }
-    .sync-bar.ok { background: #ecfdf5; color: #065f46; border-bottom: 1px solid #a7f3d0; }
+    .sync-bar.ok { background: #ecfdf5; color: #065f46; border-bottom: 1px solid #a7f3d0; cursor: pointer; }
+    .sync-bar.syncing { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
     .sync-bar.pending { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; }
     .sync-bar.error { background: #fee2e2; color: #b91c1c; border-bottom: 1px solid #fecaca; cursor: pointer; }
 
@@ -270,7 +271,7 @@
     </div>
 
 
-    <div id="syncBar" class="sync-bar ok" onclick="manualRetrySync()">✅ 資料已全部同步</div>
+    <div id="syncBar" class="sync-bar ok" onclick="onSyncBarClick()">✅ 資料已全部同步｜點此刷新</div>
 
 
     <div id="zoneControls">
@@ -388,7 +389,7 @@
 
       <div id="subActionRow" class="sub-action-row hidden">
         <button class="sub-action-btn" onclick="copyInitialQty()">📋 帶入初盤數量</button>
-        <button class="sub-action-btn" onclick="submitCount('initial')">✏️ 修改初盤紀錄</button>
+        <button class="sub-action-btn" onclick="submitCount('initial', true)">✏️ 修改初盤紀錄</button>
       </div>
     </div>
   </div>
@@ -424,7 +425,7 @@
     </div>
 
 
-    <div id="auditSyncBar" class="sync-bar ok" onclick="manualRetrySync()">✅ 資料已全部同步</div>
+    <div id="auditSyncBar" class="sync-bar ok" onclick="onSyncBarClick()">✅ 資料已全部同步｜點此刷新</div>
 
 
     <div class="audit-assign-bar">
@@ -706,14 +707,29 @@
   }
 
 
-  // ================= 背景同步佇列 =================
+  // ================= 背景同步佇列 & 多人即時同步 =================
   const QUEUE_KEY = 'inv_sync_queue';
+  const AUTO_SYNC_INTERVAL_MS = 15000; // 每 15 秒背景輕量同步一次
   let syncQueue = [];
   let isSyncing = false;
   let syncHasError = false;
   let retryTimer = null;
 
+  let lastSyncTs = '';
+  let lastSyncClock = '';
+  let isPullingRecords = false;
+  let autoSyncTimer = null;
+  let isInitializingFilters = false;
 
+  function normalizeSeqKey(seq) {
+    const s = String(seq || '').trim();
+    return /^\d+$/.test(s) ? s.padStart(4, '0') : s;
+  }
+  function nowTimeShort() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
   function loadQueueFromStorage() {
     try {
       const raw = localStorage.getItem(QUEUE_KEY);
@@ -727,11 +743,18 @@
     ['syncBar', 'auditSyncBar'].forEach(id => {
       const bar = document.getElementById(id);
       if (!bar) return;
-      bar.classList.remove('ok', 'pending', 'error');
+      bar.classList.remove('ok', 'pending', 'error', 'syncing');
       if (syncQueue.length === 0) {
         syncHasError = false;
-        bar.classList.add('ok');
-        bar.textContent = '✅ 資料已全部同步';
+        if (isPullingRecords) {
+          bar.classList.add('syncing');
+          bar.textContent = '🔄 正在同步他人最新紀錄...';
+        } else {
+          bar.classList.add('ok');
+          bar.textContent = lastSyncClock
+            ? `✅ 已即時同步（${lastSyncClock}）｜點此刷新`
+            : '✅ 資料已全部同步｜點此刷新';
+        }
       } else if (syncHasError) {
         bar.classList.add('error');
         bar.textContent = `⚠️ 尚有 ${syncQueue.length} 筆上傳失敗（5秒後自動重試，點此立即重試）`;
@@ -740,6 +763,214 @@
         bar.textContent = `⏳ 背景上傳中... 尚有 ${syncQueue.length} 筆（可繼續操作下一筆）`;
       }
     });
+  }
+  function onSyncBarClick() {
+    if (syncQueue.length > 0) manualRetrySync();
+    else pullLatestRecords(true);
+  }
+  function startAutoSync() {
+    stopAutoSync();
+    autoSyncTimer = setInterval(() => {
+      if (currentUser && !document.hidden && !isPullingRecords && !isSyncing) {
+        pullLatestRecords(false);
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
+  }
+  function stopAutoSync() {
+    if (autoSyncTimer) {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = null;
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentUser && !isPullingRecords) {
+      pullLatestRecords(false);
+    }
+  });
+  async function pullLatestRecords(manual = false) {
+    if (!currentUser || isPullingRecords) return;
+    isPullingRecords = true;
+    if (manual && syncQueue.length === 0) updateSyncBar();
+    try {
+      const res = await callApi('syncRecords', { sinceTs: lastSyncTs, force: manual });
+      if (res && res.ok) {
+        if (res.ts) lastSyncTs = String(res.ts);
+        lastSyncClock = nowTimeShort();
+
+        if (res.changed) {
+          const recMap = res.recordsMap || {};
+          const audMap = res.auditMap || {};
+          const pendingCountSeqs = new Set(
+            syncQueue.filter(j => j.type !== 'audit').map(j => normalizeSeqKey(j.payload && j.payload.seq))
+          );
+          const pendingAuditSeqs = new Set(
+            syncQueue.filter(j => j.type === 'audit').map(j => normalizeSeqKey(j.payload && j.payload.seq))
+          );
+
+          const changedCountSeqs = new Set();
+          const changedAuditSeqs = new Set();
+
+          allItems.forEach(item => {
+            const key = normalizeSeqKey(item.seq);
+            if (!pendingCountSeqs.has(key)) {
+              const r = recMap[key];
+              const newQty = r ? r.qty : '';
+              const newUser = r ? r.user : '';
+              const newTime = r ? r.time : '';
+              const newReQty = r ? r.reQty : '';
+              const newReUser = r ? r.reUser : '';
+              const newReTime = r ? r.reTime : '';
+              const newNote = r ? r.note : '';
+
+              if (
+                String(item.qty) !== String(newQty) ||
+                item.user !== newUser ||
+                item.time !== newTime ||
+                String(item.reQty) !== String(newReQty) ||
+                item.reUser !== newReUser ||
+                item.reTime !== newReTime ||
+                item.note !== newNote
+              ) {
+                item.qty = newQty;
+                item.user = newUser;
+                item.time = newTime;
+                item.reQty = newReQty;
+                item.reUser = newReUser;
+                item.reTime = newReTime;
+                item.note = newNote;
+                changedCountSeqs.add(key);
+              }
+            }
+
+            if (enableAudit && !pendingAuditSeqs.has(key)) {
+              const a = audMap[key];
+              const newStatus = a ? a.status : '';
+              const newAudNote = a ? a.note : '';
+              const newAudUser = a ? a.user : '';
+              const newAudTime = a ? a.time : '';
+              if (
+                item.auditStatus !== newStatus ||
+                item.auditNote !== newAudNote ||
+                item.auditUser !== newAudUser ||
+                item.auditTime !== newAudTime
+              ) {
+                item.auditStatus = newStatus;
+                item.auditNote = newAudNote;
+                item.auditUser = newAudUser;
+                item.auditTime = newAudTime;
+                changedAuditSeqs.add(key);
+              }
+            }
+          });
+
+          if (changedCountSeqs.size > 0) {
+            refreshZoneViewAfterSync(changedCountSeqs, manual);
+          } else if (manual) {
+            showToast('✅ 目前已是最新資料');
+          }
+
+          if (changedAuditSeqs.size > 0) {
+            refreshAuditViewAfterSync(changedAuditSeqs, manual);
+          }
+        } else if (manual) {
+          showToast('✅ 目前已是最新資料');
+        }
+      } else if (manual) {
+        showToast('⚠️ 刷新失敗，請稍後再試');
+      }
+    } catch (e) {
+      if (manual) showToast('⚠️ 網路不穩，無法刷新最新紀錄');
+    } finally {
+      isPullingRecords = false;
+      updateSyncBar();
+    }
+  }
+  function refreshZoneViewAfterSync(changedSeqs, manual) {
+    const mainVisible = !document.getElementById('mainView').classList.contains('hidden');
+    if (!mainVisible || appMode !== 'zone') return;
+
+    const prevItem = filteredItems.length > 0 ? filteredItems[currentIndex] : null;
+    const prevKey = prevItem ? normalizeSeqKey(prevItem.seq) : '';
+    const noteEl = document.getElementById('noteInput');
+    const prevNoteVal = noteEl ? noteEl.value : '';
+
+    const scope = getScopeItems();
+    updateProgressText();
+    const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+    const nextFiltered = scope.filter(i => {
+      if (filterMode === 'UNCOUNTED' && isCounted(i.qty)) return false;
+      if (filterMode === 'NEED_RECOUNT' && (!isCounted(i.qty) || isCounted(i.reQty))) return false;
+      if (kw && !`${i.major} ${i.loc} ${i.name} ${i.fdxid}`.toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    if (prevItem) {
+      let idx = nextFiltered.findIndex(i => i.seq === prevItem.seq);
+      if (idx === -1) {
+        // 若使用者正在看這筆時剛好被別人盤點完成，先釘選在畫面上避免卡片突然消失誤填下一筆
+        const pinPos = Math.min(currentIndex, nextFiltered.length);
+        nextFiltered.splice(pinPos, 0, prevItem);
+        idx = pinPos;
+      }
+      filteredItems = nextFiltered;
+      currentIndex = idx;
+      renderCurrent(true, prevNoteVal);
+
+      if (changedSeqs.has(prevKey)) {
+        if (isCounted(prevItem.reQty)) {
+          showToast(`🔔 ${prevItem.reUser || '他人'} 剛更新此筆復盤（${prevItem.reQty}）`);
+        } else if (isCounted(prevItem.qty)) {
+          showToast(`🔔 ${prevItem.user || '他人'} 剛完成此筆初盤（${prevItem.qty}）`);
+        }
+      } else if (manual) {
+        showToast(`🔄 已同步 ${changedSeqs.size} 筆他人最新紀錄`);
+      }
+    } else {
+      filteredItems = nextFiltered;
+      currentIndex = 0;
+      renderCurrent(false);
+      if (manual) showToast(`🔄 已同步 ${changedSeqs.size} 筆他人最新紀錄`);
+    }
+  }
+  function refreshAuditViewAfterSync(changedAuditSeqs, manual) {
+    const auditVisible = !document.getElementById('auditView').classList.contains('hidden');
+    if (!auditVisible) return;
+
+    const prevItem = auditFilteredItems.length > 0 ? auditFilteredItems[auditIndex] : null;
+    const prevKey = prevItem ? normalizeSeqKey(prevItem.seq) : '';
+    const noteEl = document.getElementById('audNoteInput');
+    const prevNoteVal = noteEl ? noteEl.value : '';
+
+    const scope = getAuditScopeItems();
+    updateAuditProgressText();
+    const kw = document.getElementById('audSearchInput').value.trim().toLowerCase();
+    const nextFiltered = scope.filter(i => {
+      if (auditFilterMode === 'UNAUDITED' && i.auditStatus) return false;
+      if (auditFilterMode === 'ISSUE' && (!i.auditStatus || i.auditStatus === '正確')) return false;
+      if (kw && !`${i.major} ${i.loc} ${i.name} ${i.fdxid}`.toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    if (prevItem) {
+      let idx = nextFiltered.findIndex(i => i.seq === prevItem.seq);
+      if (idx === -1) {
+        const pinPos = Math.min(auditIndex, nextFiltered.length);
+        nextFiltered.splice(pinPos, 0, prevItem);
+        idx = pinPos;
+      }
+      auditFilteredItems = nextFiltered;
+      auditIndex = idx;
+      renderAuditCurrent(true, prevNoteVal);
+      if (changedAuditSeqs.has(prevKey)) {
+        showToast(`🔔 ${prevItem.auditUser || '他人'} 剛更新此料位查核狀態`);
+      } else if (manual) {
+        showToast(`🔄 已同步 ${changedAuditSeqs.size} 筆最新查核紀錄`);
+      }
+    } else {
+      auditFilteredItems = nextFiltered;
+      auditIndex = 0;
+      renderAuditCurrent(false);
+    }
   }
   function enqueueJob(type, payload) {
     syncQueue.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, payload });
@@ -768,6 +999,24 @@
         syncQueue.shift();
         saveQueueToStorage();
         syncHasError = false;
+
+        if (job.type !== 'audit' && res.autoPromotedToRecount && res.record) {
+          const rec = res.record;
+          const key = normalizeSeqKey(rec.seq);
+          const found = allItems.find(i => normalizeSeqKey(i.seq) === key);
+          if (found) {
+            found.qty = rec.qty;
+            found.user = rec.user;
+            found.time = rec.time;
+            found.reQty = rec.reQty;
+            found.reUser = rec.reUser;
+            found.reTime = rec.reTime;
+            found.note = rec.note;
+            refreshZoneViewAfterSync(new Set([key]), false);
+          }
+          showToast(`⚡ ${rec.user} 剛完成初盤，已自動改記為您的復盤！`);
+        }
+
         updateSyncBar();
         if (syncQueue.length > 0) processSyncQueue();
       } else {
@@ -872,6 +1121,9 @@
     barcodeMap = res.barcodeMap || {};
     enableAudit = res.enableAudit !== false;
     auditAssignments = res.auditAssignments || [];
+    lastSyncTs = res.syncTs ? String(res.syncTs) : '';
+    lastSyncClock = nowTimeShort();
+    startAutoSync();
 
 
     document.getElementById('modeAuditCard').classList.toggle('hidden', !enableAudit);
@@ -947,6 +1199,7 @@
       document.getElementById('zoneControls').classList.remove('hidden');
       document.getElementById('scannerView').classList.add('hidden');
       applyFilter();
+      pullLatestRecords(false);
     } else {
       document.getElementById('zoneControls').classList.add('hidden');
       document.getElementById('emptyState').classList.add('hidden');
@@ -968,6 +1221,9 @@
       manualRetrySync();
       return;
     }
+    stopAutoSync();
+    lastSyncTs = '';
+    lastSyncClock = '';
     stopLiveScanner();
     localStorage.removeItem('inv_token');
     localStorage.removeItem('inv_exp');
@@ -1225,10 +1481,12 @@
 
   // ================= 區域／調劑台模式篩選 =================
   function initFilters() {
+    isInitializingFilters = true;
     const majors = sortMajors(allItems.map(i => i.major));
     document.getElementById('selMajor').innerHTML =
       '<option value="ALL">全部台別/大區</option>' + majors.map(m => `<option value="${m}">${m}</option>`).join('');
     onMajorChange();
+    isInitializingFilters = false;
   }
   function onMajorChange() {
     const major = document.getElementById('selMajor').value;
@@ -1236,6 +1494,7 @@
     const groups = [...new Set(subset.map(i => i.group))];
     document.getElementById('selGroup').innerHTML = '<option value="ALL">全部群組</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
     onGroupChange();
+    if (!isInitializingFilters && appMode === 'zone') pullLatestRecords(false);
   }
   function onGroupChange() {
     const major = document.getElementById('selMajor').value;
@@ -1291,7 +1550,8 @@
 
 
   // ================= 盤點卡片與計算機 =================
-  function renderCurrent() {
+  function renderCurrent(preserveInput = false, prevNoteVal = '') {
+    const savedExpr = preserveInput ? expr : '';
     if (filteredItems.length === 0) {
       document.getElementById('cardView').classList.add('hidden');
       if (appMode === 'zone') {
@@ -1327,7 +1587,9 @@
       stockEl.textContent = '';
       stockEl.classList.add('hidden');
     }
-    document.getElementById('noteInput').value = item.note || '';
+    if (!preserveInput || prevNoteVal === '') {
+      document.getElementById('noteInput').value = item.note || '';
+    }
 
 
     document.getElementById('navRow').classList.toggle('scan-nav', isScan);
@@ -1380,14 +1642,14 @@
       recountBtn.classList.remove('hidden');
       recountBtn.textContent = hasRecount ? '✅ 更新復盤並下一筆 ▶' : '✅ 復盤並下一筆 ▶';
       subRow.classList.remove('hidden');
-      expr = '';
+      expr = savedExpr;
     } else {
       recordBox.classList.add('hidden');
       qtyBox.classList.remove('recount-mode');
       initBtn.classList.remove('hidden');
       recountBtn.classList.add('hidden');
       subRow.classList.add('hidden');
-      expr = '';
+      expr = savedExpr;
     }
     updateCalcDisplay();
   }
@@ -1427,7 +1689,7 @@
   }
 
 
-  function submitCount(mode) {
+  function submitCount(mode, isEditInit = false) {
     if (filteredItems.length === 0) return;
     const item = filteredItems[currentIndex];
     if (expr === '' && !confirm('您尚未輸入數字，確定要將數量記為「0」嗎？')) return;
@@ -1475,7 +1737,7 @@
 
     enqueueJob('count', {
       seq: item.seq, fdxid: item.fdxid, loc: `${item.major}-${item.loc}`, name: item.name,
-      qty, user: currentUser, note, mode
+      qty, user: currentUser, note, mode, isEditInit: Boolean(isEditInit)
     });
 
 
@@ -1634,6 +1896,7 @@
     auditOnlyMine = mine.length > 0;
     refreshAuditScopeUI();
     initAuditFilters();
+    pullLatestRecords(false);
   }
   function closeAuditMode() {
     document.getElementById('auditView').classList.add('hidden');
@@ -1742,7 +2005,7 @@
     auditIndex = 0;
     renderAuditCurrent();
   }
-  function renderAuditCurrent() {
+  function renderAuditCurrent(preserveInput = false, prevNoteVal = '') {
     if (auditFilteredItems.length === 0) {
       document.getElementById('auditCardView').classList.add('hidden');
       document.getElementById('auditEmptyState').classList.remove('hidden');
@@ -1763,7 +2026,9 @@
     document.getElementById('audDispSeq').textContent = `#${item.seq}`;
     document.getElementById('audDispName').textContent = item.name;
     document.getElementById('audDispSub').textContent = `藥碼：${item.fdxid} ｜ ${item.subcat}`;
-    document.getElementById('audNoteInput').value = item.auditNote || '';
+    if (!preserveInput || prevNoteVal === '') {
+      document.getElementById('audNoteInput').value = item.auditNote || '';
+    }
 
 
     const recBox = document.getElementById('audRecordBox');
