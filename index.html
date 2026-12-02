@@ -108,6 +108,7 @@
     .ai-inline-btn:active { background: #047857; }
     .expr-preview { font-size: 12px; color: #64748b; min-height: 14px; text-align: right; flex: 1; }
     .qty-display { font-size: 24px; font-weight: 700; text-align: right; color: #0f172a; min-height: 28px; word-break: break-all; }
+    .qty-display.is-placeholder { color: #94a3b8; }
     .note-input { width: 100%; padding: 6px 8px; font-size: 13px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 6px; }
 
 
@@ -1717,12 +1718,34 @@
   }
   function calcEval() { const v = safeEval(expr); if (!isNaN(v)) { expr = String(v); updateCalcDisplay(); } }
   function updateCalcDisplay() {
-    document.getElementById('qtyDisplay').textContent = expr.replace(/\*/g, '×').replace(/\//g, '÷') || '0';
+    const qtyEl = document.getElementById('qtyDisplay');
+    const previewEl = document.getElementById('exprPreview');
+    const recountBtn = document.getElementById('saveRecountBtn');
+    const item = (appMode === 'zone' && filteredItems.length > 0) ? filteredItems[currentIndex] : null;
+    const isRecountReady = item && isCounted(item.qty);
+
+    if (expr === '' && isRecountReady) {
+      qtyEl.textContent = String(item.qty);
+      qtyEl.classList.add('is-placeholder');
+      previewEl.textContent = '未輸入將直接同初盤（歸零請按 0）';
+      if (recountBtn && !recountBtn.classList.contains('hidden')) {
+        recountBtn.textContent = isCounted(item.reQty)
+          ? `✅ 同初盤 (${item.qty}) 更新復盤 ▶`
+          : `✅ 同初盤 (${item.qty}) 並下一筆 ▶`;
+      }
+      return;
+    }
+
+    qtyEl.classList.remove('is-placeholder');
+    qtyEl.textContent = expr.replace(/\*/g, '×').replace(/\//g, '÷') || '0';
     if (/[+\-*/]/.test(expr)) {
       const v = safeEval(expr);
-      document.getElementById('exprPreview').textContent = isNaN(v) ? '' : `= ${v}`;
+      previewEl.textContent = isNaN(v) ? '' : `= ${v}`;
     } else {
-      document.getElementById('exprPreview').textContent = '';
+      previewEl.textContent = '';
+    }
+    if (isRecountReady && recountBtn && !recountBtn.classList.contains('hidden')) {
+      recountBtn.textContent = isCounted(item.reQty) ? '✅ 更新復盤並下一筆 ▶' : '✅ 復盤並下一筆 ▶';
     }
   }
   function moveItem(delta) {
@@ -1735,10 +1758,11 @@
   function submitCount(mode, isEditInit = false) {
     if (filteredItems.length === 0) return;
     const item = filteredItems[currentIndex];
-    if (expr === '' && !confirm('您尚未輸入數字，確定要將數量記為「0」嗎？')) return;
+    const autoUseInit = (appMode === 'zone' && mode === 'recount' && expr === '' && isCounted(item.qty));
+    if (!autoUseInit && expr === '' && !confirm('您尚未輸入數字，確定要將數量記為「0」嗎？')) return;
 
 
-    const qty = expr === '' ? 0 : safeEval(expr);
+    const qty = autoUseInit ? Number(item.qty) : (expr === '' ? 0 : safeEval(expr));
     if (isNaN(qty) || qty < 0) { alert('數量格式不正確！'); return; }
 
 
