@@ -34,6 +34,10 @@
     .field input, .field select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 8px; }
     .btn-primary { width: 100%; padding: 14px; background: #0f766e; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
     .btn-primary:disabled { background: #94a3b8; }
+    .staff-preview { margin-top: 6px; padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .staff-preview.loading { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .staff-preview.ok { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+    .staff-preview.err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
 
     .mode-card { width: 100%; text-align: left; padding: 16px 16px; margin-bottom: 12px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 14px; }
@@ -209,12 +213,13 @@
     </div>
     <div id="loginForm">
       <div class="field">
-        <label>盤點人員（姓名或員編）</label>
-        <input type="text" id="loginUser" placeholder="例如：王小明">
+        <label>員工編號</label>
+        <input type="text" id="loginUser" placeholder="請輸入員編（例如：00123）" autocomplete="off" oninput="onEmpIdInput()" onblur="lookupStaffNow()" onkeydown="if(event.key==='Enter') document.getElementById('loginPwd').focus()">
+        <div id="staffPreview" class="staff-preview hidden"></div>
       </div>
       <div class="field">
         <label>盤點密碼</label>
-        <input type="password" id="loginPwd" placeholder="請輸入公用密碼" onkeydown="if(event.key==='Enter') doLogin()">
+        <input type="password" id="loginPwd" placeholder="請輸入統一密碼" onkeydown="if(event.key==='Enter') doLogin()">
       </div>
       <button id="loginBtn" class="btn-primary" onclick="doLogin()">登入並載入藥品清單</button>
       <p style="text-align:center; font-size:12px; color:#64748b; margin-top:10px;">登入後將自動保持 4 小時免重複登入</p>
@@ -1077,8 +1082,8 @@
   // ================= 啟動時檢查 4 小時 Token =================
   window.onload = async () => {
     loadQueueFromStorage();
-    const savedUser = localStorage.getItem('inv_user');
-    if (savedUser) document.getElementById('loginUser').value = savedUser;
+    const savedEmpId = localStorage.getItem('inv_emp_id');
+    if (savedEmpId) document.getElementById('loginUser').value = savedEmpId;
 
 
     const savedToken = localStorage.getItem('inv_token');
@@ -1094,16 +1099,19 @@
           localStorage.removeItem('inv_exp');
           document.getElementById('loginForm').classList.remove('hidden');
           document.getElementById('loginErr').textContent = res.msg;
+          if (savedEmpId) lookupStaffNow();
           return;
         }
         onAuthSuccess(res);
       } catch (e) {
         document.getElementById('autoLoginMsg').classList.add('hidden');
         document.getElementById('loginForm').classList.remove('hidden');
+        if (savedEmpId) lookupStaffNow();
       }
     } else {
       localStorage.removeItem('inv_token');
       localStorage.removeItem('inv_exp');
+      if (savedEmpId) lookupStaffNow();
     }
   };
 
@@ -1133,6 +1141,10 @@
   function onAuthSuccess(res) {
     currentUser = res.user;
     localStorage.setItem('inv_user', res.user);
+    if (res.empId) {
+      localStorage.setItem('inv_emp_id', res.empId);
+      document.getElementById('loginUser').value = res.empId;
+    }
     if (res.token) localStorage.setItem('inv_token', res.token);
     if (res.expiresAt) localStorage.setItem('inv_exp', String(res.expiresAt));
 
@@ -1182,18 +1194,85 @@
   }
 
 
+  let staffLookupTimer = null;
+  let staffLookupSeq = 0;
+  let lastLookedUpEmpId = '';
+
+  function setStaffPreview(state, text) {
+    const el = document.getElementById('staffPreview');
+    if (!el) return;
+    if (!state) {
+      el.className = 'staff-preview hidden';
+      el.textContent = '';
+      return;
+    }
+    el.className = 'staff-preview ' + state;
+    el.textContent = text;
+  }
+
+  function onEmpIdInput() {
+    document.getElementById('loginErr').textContent = '';
+    const empId = toHalf(document.getElementById('loginUser').value).trim().toUpperCase();
+    if (staffLookupTimer) clearTimeout(staffLookupTimer);
+    if (!empId) {
+      lastLookedUpEmpId = '';
+      setStaffPreview('', '');
+      return;
+    }
+    setStaffPreview('loading', '⏳ 查詢員編對應人員中...');
+    staffLookupTimer = setTimeout(() => {
+      lookupStaffNow(true);
+    }, 450);
+  }
+
+  async function lookupStaffNow(force = false) {
+    if (staffLookupTimer) {
+      clearTimeout(staffLookupTimer);
+      staffLookupTimer = null;
+    }
+    const empId = toHalf(document.getElementById('loginUser').value).trim().toUpperCase();
+    if (!empId) {
+      lastLookedUpEmpId = '';
+      setStaffPreview('', '');
+      return;
+    }
+    if (!force && empId === lastLookedUpEmpId) return;
+    lastLookedUpEmpId = empId;
+
+    const mySeq = ++staffLookupSeq;
+    setStaffPreview('loading', '⏳ 查詢員編對應人員中...');
+    try {
+      const res = await callApi('lookupStaff', { empId });
+      if (mySeq !== staffLookupSeq) return;
+      if (res && res.ok && res.found) {
+        setStaffPreview('ok', `👤 辨識人員：${res.name}`);
+      } else if (res && res.notConfigured) {
+        setStaffPreview('err', '⚠️ 試算表「人員名單」尚未建立任何員編資料');
+      } else {
+        setStaffPreview('err', '❌ 查無此員編（未開放登入）');
+      }
+    } catch (e) {
+      if (mySeq !== staffLookupSeq) return;
+      lastLookedUpEmpId = '';
+      setStaffPreview('', '');
+    }
+  }
+
   async function doLogin() {
-    const user = document.getElementById('loginUser').value.trim();
+    const empId = toHalf(document.getElementById('loginUser').value).trim().toUpperCase();
     const pwd = document.getElementById('loginPwd').value.trim();
     const btn = document.getElementById('loginBtn');
     const err = document.getElementById('loginErr');
     err.textContent = '';
+    if (!empId) { err.textContent = '請輸入員工編號'; return; }
+    if (!pwd) { err.textContent = '請輸入盤點密碼'; return; }
+
     btn.disabled = true;
-    btn.textContent = '載入中...';
+    btn.textContent = '驗證並載入中...';
 
 
     try {
-      const res = await callApi('loginAndLoadData', { userName: user, password: pwd });
+      const res = await callApi('loginAndLoadData', { empId: empId, userName: empId, password: pwd });
       btn.disabled = false;
       btn.textContent = '登入並載入藥品清單';
       if (!res.ok) { err.textContent = res.msg; return; }
@@ -1254,6 +1333,9 @@
     document.getElementById('dashboardView').classList.add('hidden');
     document.getElementById('auditView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
+    lastLookedUpEmpId = '';
+    if (document.getElementById('loginUser').value.trim()) lookupStaffNow(true);
+    else setStaffPreview('', '');
   }
 
 
