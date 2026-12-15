@@ -159,6 +159,8 @@
 
     .audit-assign-bar { background: #fef3c7; color: #92400e; padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #fde68a; }
     .audit-scope-btn { background: #fff; border: 1px solid #d97706; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .zone-assign-bar { background: #f0fdfa; color: #0f766e; padding: 6px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #99f6e4; }
+    .zone-scope-btn { background: #fff; border: 1px solid #0f766e; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .audit-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .audit-ok-btn { width: 100%; padding: 18px; background: #16a34a; color: #fff; border: none; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgba(22,163,74,0.25); }
     .audit-ok-btn:active { transform: scale(0.99); background: #15803d; }
@@ -289,6 +291,10 @@
 
 
     <div id="zoneControls">
+      <div id="zoneAssignBar" class="zone-assign-bar hidden">
+        <span id="zoneAssignText">負責區域載入中...</span>
+        <button id="zoneScopeBtn" class="zone-scope-btn" onclick="toggleZoneScope()">切換：全部區域</button>
+      </div>
       <div id="zoneFilterBar" class="filter-bar">
         <div class="select-row">
           <select id="selMajor" onchange="onMajorChange()"></select>
@@ -659,6 +665,8 @@
   let barcodeMap = {};
   let enableAudit = true;
   let auditAssignments = [];
+  let countAssignments = [];
+  let zoneOnlyMine = true;
   let filteredItems = [];
   let currentIndex = 0;
   let filterMode = 'ALL';
@@ -1153,6 +1161,9 @@
     barcodeMap = res.barcodeMap || {};
     enableAudit = res.enableAudit !== false;
     auditAssignments = res.auditAssignments || [];
+    countAssignments = res.countAssignments || [];
+    zoneOnlyMine = getMyCountAssignments().length > 0;
+    refreshZoneScopeUI();
     lastSyncTs = res.syncTs ? String(res.syncTs) : '';
     lastSyncClock = nowTimeShort();
     startAutoSync();
@@ -1297,6 +1308,7 @@
       stopLiveScanner();
       document.getElementById('zoneControls').classList.remove('hidden');
       document.getElementById('scannerView').classList.add('hidden');
+      refreshZoneScopeUI();
       applyFilter();
       pullLatestRecords(false);
     } else {
@@ -1582,26 +1594,83 @@
 
 
   // ================= 區域／調劑台模式篩選 =================
+  function getMyCountAssignments() {
+    const me = currentUser.trim().toLowerCase();
+    return countAssignments.filter(a => a.user.trim().toLowerCase() === me);
+  }
+  function getZoneBaseItems() {
+    const mine = getMyCountAssignments();
+    if (!zoneOnlyMine || mine.length === 0) return allItems;
+    return allItems.filter(item => mine.some(a =>
+      a.major === item.major && (!a.group || toHalf(a.group).trim().toUpperCase() === toHalf(item.group).trim().toUpperCase())
+    ));
+  }
+  function toggleZoneScope() {
+    const mine = getMyCountAssignments();
+    if (mine.length === 0) {
+      showToast('盤點人員分配表中尚未指定您的區域');
+      return;
+    }
+    zoneOnlyMine = !zoneOnlyMine;
+    refreshZoneScopeUI();
+    initFilters();
+  }
+  function refreshZoneScopeUI() {
+    const barEl = document.getElementById('zoneAssignBar');
+    const textEl = document.getElementById('zoneAssignText');
+    const btnEl = document.getElementById('zoneScopeBtn');
+    if (!barEl || !textEl || !btnEl) return;
+
+    const mine = getMyCountAssignments();
+    if (countAssignments.length === 0) {
+      barEl.classList.add('hidden');
+      return;
+    }
+    barEl.classList.remove('hidden');
+    if (mine.length === 0) {
+      textEl.textContent = '盤點分配表未指定您的區域（顯示全院）';
+      btnEl.classList.add('hidden');
+    } else if (zoneOnlyMine) {
+      const grouped = {};
+      mine.forEach(a => {
+        if (!grouped[a.major]) grouped[a.major] = [];
+        if (a.group) grouped[a.major].push(a.group);
+      });
+      const desc = Object.keys(grouped).map(m =>
+        grouped[m].length > 0 ? `${m}(${grouped[m].join('、')})` : m
+      ).join('、');
+      textEl.textContent = `我負責：${desc}`;
+      btnEl.classList.remove('hidden');
+      btnEl.textContent = '切換：全部區域';
+    } else {
+      textEl.textContent = '目前顯示：全院所有區域';
+      btnEl.classList.remove('hidden');
+      btnEl.textContent = '切回：只看我負責';
+    }
+  }
   function initFilters() {
     isInitializingFilters = true;
-    const majors = sortMajors(allItems.map(i => i.major));
+    const base = getZoneBaseItems();
+    const majors = sortMajors(base.map(i => i.major));
     document.getElementById('selMajor').innerHTML =
       '<option value="ALL">全部台別/大區</option>' + majors.map(m => `<option value="${m}">${m}</option>`).join('');
     onMajorChange();
     isInitializingFilters = false;
   }
   function onMajorChange() {
+    const base = getZoneBaseItems();
     const major = document.getElementById('selMajor').value;
-    const subset = major === 'ALL' ? allItems : allItems.filter(i => i.major === major);
+    const subset = major === 'ALL' ? base : base.filter(i => i.major === major);
     const groups = [...new Set(subset.map(i => i.group))];
     document.getElementById('selGroup').innerHTML = '<option value="ALL">全部群組</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
     onGroupChange();
     if (!isInitializingFilters && appMode === 'zone') pullLatestRecords(false);
   }
   function onGroupChange() {
+    const base = getZoneBaseItems();
     const major = document.getElementById('selMajor').value;
     const group = document.getElementById('selGroup').value;
-    let subset = allItems;
+    let subset = base;
     if (major !== 'ALL') subset = subset.filter(i => i.major === major);
     if (group !== 'ALL') subset = subset.filter(i => i.group === group);
     const subcats = [...new Set(subset.map(i => i.subcat))];
@@ -1617,10 +1686,11 @@
     applyFilter();
   }
   function getScopeItems() {
+    const base = getZoneBaseItems();
     const major = document.getElementById('selMajor').value;
     const group = document.getElementById('selGroup').value;
     const subcat = document.getElementById('selSubcat').value;
-    return allItems.filter(i =>
+    return base.filter(i =>
       (major === 'ALL' || i.major === major) &&
       (group === 'ALL' || i.group === group) &&
       (subcat === 'ALL' || i.subcat === subcat)
