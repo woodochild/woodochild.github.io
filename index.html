@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-x: none; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f2f4f8; color: #1e293b; }
     .hidden { display: none !important; }
     .container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
@@ -1089,6 +1090,7 @@
 
   // ================= 啟動時檢查 4 小時 Token =================
   window.onload = async () => {
+    initBackGuard();
     loadQueueFromStorage();
     const savedEmpId = localStorage.getItem('inv_emp_id');
     if (savedEmpId) document.getElementById('loginUser').value = savedEmpId;
@@ -1126,12 +1128,138 @@
 
   function isCounted(val) { return val !== '' && val !== null && val !== undefined; }
   function toHalf(str) { return String(str || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)); }
-  function showToast(msg) {
+  let toastTimer = null;
+  function showToast(msg, duration = 1500) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 1400);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), duration);
   }
+
+
+  // ================= 手機返回鍵防誤觸與分層返回 =================
+  let lastRootBackAt = 0;
+  let allowBrowserExit = false;
+
+  function initBackGuard() {
+    try {
+      if (!history.state || !history.state.appGuard) {
+        history.replaceState({ appGuard: 'base' }, '');
+      }
+      ensureBackGuard();
+    } catch (e) {}
+  }
+
+  function ensureBackGuard() {
+    if (allowBrowserExit) return;
+    try {
+      if (!history.state || history.state.appGuard !== 'trap') {
+        history.pushState({ appGuard: 'trap' }, '');
+      }
+    } catch (e) {}
+  }
+
+  function isElemVisible(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function handleAppBackNavigation() {
+    // 1. 最優先：若有開啟任何彈出視窗，先關閉該視窗
+    if (isElemVisible('zoneDoneModal')) {
+      closeZoneDoneModal();
+      ensureBackGuard();
+      return;
+    }
+    if (isElemVisible('aiCountModal')) {
+      closeAiCountModal();
+      ensureBackGuard();
+      showToast('已關閉 AI 數藥視窗');
+      return;
+    }
+    if (isElemVisible('bindModal')) {
+      closeBindModal();
+      ensureBackGuard();
+      showToast('已取消綁定');
+      return;
+    }
+    if (isElemVisible('addModal')) {
+      closeAddModal();
+      ensureBackGuard();
+      showToast('已取消補登');
+      return;
+    }
+    if (isElemVisible('auditExtraModal')) {
+      closeAuditExtraModal();
+      ensureBackGuard();
+      showToast('已取消回報');
+      return;
+    }
+
+    // 2. 掃碼模式中若正在輸入數量卡片，返回鏡頭掃描畫面（等同按「重掃」）
+    if (isElemVisible('mainView') && appMode === 'scan' && isElemVisible('cardView')) {
+      openScannerView();
+      ensureBackGuard();
+      showToast('已返回掃碼畫面');
+      return;
+    }
+
+    // 3. 若在各作業畫面（區域／掃碼盤點、料位號查核、進度儀表板），返回模式選擇畫面
+    if (isElemVisible('mainView')) {
+      backToModeSelect();
+      ensureBackGuard();
+      showToast('已返回模式選擇');
+      return;
+    }
+    if (isElemVisible('auditView')) {
+      closeAuditMode();
+      ensureBackGuard();
+      showToast('已返回模式選擇');
+      return;
+    }
+    if (isElemVisible('dashboardView')) {
+      closeDashboard();
+      ensureBackGuard();
+      showToast('已返回模式選擇');
+      return;
+    }
+
+    // 4. 已在最外層（模式選擇畫面 或 登入畫面）：防止一按就直接跳出
+    if (syncQueue.length > 0) {
+      ensureBackGuard();
+      showToast(`⚠️ 尚有 ${syncQueue.length} 筆資料上傳中，請稍候再離開`, 2200);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastRootBackAt < 2000) {
+      allowBrowserExit = true;
+      try {
+        history.back();
+      } catch (e) {}
+      setTimeout(() => {
+        allowBrowserExit = false;
+        ensureBackGuard();
+      }, 800);
+      return;
+    }
+
+    lastRootBackAt = now;
+    ensureBackGuard();
+    showToast('再按一次返回鍵即可離開系統', 2000);
+  }
+
+  window.addEventListener('popstate', () => {
+    if (allowBrowserExit) return;
+    handleAppBackNavigation();
+  });
+
+  ['pointerdown', 'keydown'].forEach(evtName => {
+    document.addEventListener(evtName, () => {
+      if (!allowBrowserExit) ensureBackGuard();
+    }, { capture: true, passive: true });
+  });
   function normalizeBarcode(raw) {
     const s = toHalf(raw).trim().toUpperCase();
     const gs1 = s.match(/^\(?01\)?(\d{14})/);
@@ -1202,6 +1330,7 @@
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('modeView').classList.remove('hidden');
     initFilters();
+    ensureBackGuard();
   }
 
 
